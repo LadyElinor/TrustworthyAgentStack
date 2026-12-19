@@ -84,3 +84,9 @@ The repo now includes a small adversarial test matrix aimed at prompt-injection,
 ## Warrant assay seam
 
 The CER/SOPHRON contract now reserves a `warrant_assay` record type for a future bridge to `meaning-assay`. In the current repo state, validator support exists for that record shape so a warrant layer can be added as a receipt-bearing artifact without reworking the downstream verification contract.
+
+## Reconstructing consequential decisions
+
+[Review standard and worked example](DECISION_REVIEW.md) · [Offline evidence check](decision_review.py)
+
+Use this beside routing and VITA receipts. Separate permission, dispatch, remote completion and verified effect. A missing reply can leave an action in flight.
