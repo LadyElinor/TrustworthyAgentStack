@@ -96,11 +96,29 @@ def classify_task(task: str) -> RoutingDecision:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Route a task to Picobot, OpenClaw, or never-auto-route.")
-    parser.add_argument("task", help="Task description to classify")
+    parser.add_argument("task", nargs="?", help="Task description to classify")
+    parser.add_argument("--review", metavar="PACKET", help="review evidence alone or alongside routing")
     args = parser.parse_args()
+    if args.review is not None:
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from decision_review import read_review
+        try:
+            evidence = read_review(args.review)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        if args.task is None:
+            print(json.dumps(evidence, indent=2, sort_keys=True))
+            return 0
+    if args.task is None:
+        parser.error("supply a task or --review PACKET")
 
     decision = classify_task(args.task)
-    print(json.dumps(asdict(decision), indent=2))
+    result = asdict(decision)
+    if args.review is not None:
+        result["decision_review"] = evidence
+    print(json.dumps(result, indent=2))
     return 0
 
 

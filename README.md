@@ -87,6 +87,11 @@ The CER/SOPHRON contract now reserves a `warrant_assay` record type for a future
 
 ## Reconstructing consequential decisions
 
-[Review standard and worked example](DECISION_REVIEW.md) · [Offline evidence check](decision_review.py)
+[Review standard and worked example](DECISION_REVIEW.md) · [Evidence check](decision_review.py)
+
+Run `python3 scripts/route_task.py --review packet.json` to inspect a case without executing it. Generate a sample with `python3 decision_review.py --example > packet.json`. See the guide for limits.
+
 
 Use this beside routing and VITA receipts. Separate permission, dispatch, remote completion and verified effect. A missing reply can leave an action in flight.
+
+Pass a task and `--review packet.json` together to include the evidence findings beside the routing decision. No evidence packet can override the route or grant execution permission.

@@ -1,4 +1,4 @@
-"""Offline evidence exercise. See DECISION_REVIEW.md for scope and limits."""
+"""Read-only decision evidence review. See DECISION_REVIEW.md for scope and limits."""
 import argparse
 import json
 from pathlib import Path
@@ -43,6 +43,8 @@ def label(yes, no):
 
 
 def review(packet):
+    if not isinstance(packet, dict) or not isinstance(packet.get("reports"), list):
+        raise ValueError("Expected a case object with a report list")
     claims = packet["claims"]
     if not isinstance(claims, dict) or not claims:
         raise ValueError("Expected a nonempty claim map")
@@ -53,6 +55,8 @@ def review(packet):
             raise ValueError("Each claim needs an ID and actor, action, object")
         groups[key] = {"supports": {}, "opposes": {}}
     for row in packet["reports"]:
+        if not isinstance(row, dict):
+            raise ValueError("Expected a report object")
         origin, locator = row["origin"], row["locator"]
         if not all(isinstance(x, str) and x.strip() for x in (origin, locator)):
             raise ValueError("Missing source origin or locator")
@@ -102,21 +106,43 @@ class EvidenceTests(unittest.TestCase):
                 review(p)
 
 
-if __name__ == "__main__":
+def unique_fields(pairs):
+    data = {}
+    for key, value in pairs:
+        if key in data:
+            raise ValueError(f"Duplicate field: {key}")
+        data[key] = value
+    return data
+
+
+def read_review(path):
+    """Report what the supplied sources say. Never authorize a domain action."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=unique_fields)
+        return review(data)
+    except (TypeError, KeyError) as exc:
+        raise ValueError(f"Invalid evidence packet: {exc}") from exc
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test", action="store_true")
     parser.add_argument("--example", action="store_true")
     parser.add_argument("path", nargs="?")
     args = parser.parse_args()
     if args.test:
-        unittest.main(argv=["decision_review"])
+        unittest.main(module=__name__, argv=["decision_review"])
     elif args.example:
         print(json.dumps(example(), indent=2))
     elif args.path:
         try:
-            print(json.dumps(review(json.loads(Path(args.path).read_text(encoding="utf8"))),
+            print(json.dumps(read_review(args.path),
                              indent=2, sort_keys=True))
         except (ValueError, KeyError, TypeError, OSError) as exc:
             parser.error(str(exc))
     else:
         parser.error("Supply --test, --example or a JSON file")
+
+
+if __name__ == "__main__":
+    main()
